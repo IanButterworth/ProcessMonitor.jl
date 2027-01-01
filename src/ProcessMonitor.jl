@@ -106,7 +106,8 @@ function _snapshot_proc(full::Bool = false)
         # The comm field is parenthesised and may contain spaces or ')', so index the
         # numeric fields (state, ppid, ...) from after the last ')'.
         lp = findfirst('(', stat)
-        rp = findlast(')', stat)
+        # `findlast(')', stat)` does not pass the trim verifier on Julia 1.13
+        rp = findprev(')', stat, lastindex(stat))
         (lp === nothing || rp === nothing || rp <= lp) && continue
         f = split(SubString(stat, nextind(stat, rp)))
         length(f) >= 22 || continue
